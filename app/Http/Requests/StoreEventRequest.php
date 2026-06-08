@@ -29,7 +29,7 @@ class StoreEventRequest extends FormRequest
         return [
             'creator_id' => 'required|string|max:255',
             'type' => 'required|string|max:255',
-            'payload' => 'required|json',
+            'payload' => 'required|array',
             'idempotency_key' => 'nullable|string|max:255',
         ];
     }

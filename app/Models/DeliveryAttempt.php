@@ -18,4 +18,9 @@ class DeliveryAttempt extends Model
     protected $casts = [
         'attempted_at' => 'datetime',
     ];
+
+    public function subscriber()
+    {
+        return $this->belongsTo(Subscriber::class);
+    }
 }

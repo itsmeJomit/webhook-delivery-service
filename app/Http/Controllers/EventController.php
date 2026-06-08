@@ -30,7 +30,7 @@ class EventController extends Controller
                 'creator_id' => $request->creator_id,
                 'idempotency_key' => $request->idempotency_key,
                 'type' => $request->type,
-                'payload' => json_decode($request->payload, true),
+                'payload' => $request->payload,
             ]);
         } catch (UniqueConstraintViolationException) {
             $event = Event::where('creator_id', $request->creator_id)
@@ -51,6 +51,7 @@ class EventController extends Controller
 
     public function deliveries(Event $event)
     {
+        $event->load('deliveries.subscriber');
         return response()->json([
             'event_id' => $event->id,
             'type' => $event->type,
@@ -61,6 +62,7 @@ class EventController extends Controller
                     'subscriber_id' => $d->subscriber_id,
                     'attempt' => $d->attempt,
                     'status' => $d->status,
+                    'url' => $d->subscriber->url,
                     'response_code' => $d->response_code,
                     'attempted_at' => $d->attempted_at,
                 ]),

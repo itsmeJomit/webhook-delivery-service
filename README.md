@@ -82,7 +82,7 @@ Three application tables. Standard Laravel tables (`jobs`, `cache`, etc.) suppor
 
 ```
 ┌─────────────┐       ┌──────────────────┐       ┌─────────────┐
-│ subscribers │       │ delivery_attempts │       │   events    │
+│ subscribers │       │ delivery_attempts│       │   events    │
 ├─────────────┤       ├──────────────────┤       ├─────────────┤
 │ id (PK)     │◄──────│ subscriber_id    │       │ id (UUID)   │
 │ creator_id  │       │ event_id ────────┼──────►│ creator_id  │
@@ -229,7 +229,6 @@ These are intentional trade-offs for a focused MVP, not oversights.
 | **Rate limiting** | 60 req/min per `creator_id` on `POST /events` | Global limits, subscriber registration limits |
 | **Retries** | Fail-fast on 401/403/404/410; retry 429 and 5xx | Custom thresholds per creator |
 
-If requirements change (e.g. a creator with millions of subscribers, or auto-disabling failing webhooks), clarify scope first — those paths affect schema and queue design significantly.
 
 ---
 
@@ -260,10 +259,9 @@ php artisan test tests/Feature/DeliveryWebhookJobTest.php
 
 ## Design principles
 
-1. **Ask before assuming** — Fan-out scale, retry policy, and failure handling vary widely. Confirm requirements (subscriber count, retry count, disable-on-failure) before changing architecture.
-2. **Names match behavior** — `FanOutEventJob` fans out; `DeliveryWebhookJob` delivers one webhook; `delivery_attempts` stores tries, not final state only.
-3. **API stays fast** — Accept event → persist → enqueue → `202`. Never wait on subscriber HTTP from the request thread.
-4. **Idempotency is explicit** — Clients opt in via `Idempotency-Key`; without it, each `POST` is a new event.
+1. **Names match behavior** — `FanOutEventJob` fans out; `DeliveryWebhookJob` delivers one webhook; `delivery_attempts` stores tries, not final state only.
+2. **API stays fast** — Accept event → persist → enqueue → `202`. Never wait on subscriber HTTP from the request thread.
+3. **Idempotency is explicit** — Clients opt in via `Idempotency-Key`; without it, each `POST` is a new event.
 
 ---
 

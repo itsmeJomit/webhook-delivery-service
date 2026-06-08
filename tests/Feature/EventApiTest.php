@@ -20,7 +20,7 @@ describe('POST /api/events', function () {
         $response = $this->postJson('/api/events', [
             'creator_id' => 'creator-1',
             'type' => 'order.created',
-            'payload' => json_encode(['order_id' => 42]),
+            'payload' => ['order_id' => 42],
         ]);
 
         $response->assertAccepted()
@@ -82,7 +82,7 @@ describe('POST /api/events', function () {
         $body = [
             'creator_id' => 'creator-1',
             'type' => 'order.created',
-            'payload' => json_encode(['order_id' => 1]),
+            'payload' => ['order_id' => 1],
         ];
 
         $first = $this->postJson('/api/events', $body, $headers);
@@ -103,12 +103,12 @@ describe('POST /api/events', function () {
         $bodyA = [
             'creator_id' => 'creator-a',
             'type' => 'order.created',
-            'payload' => json_encode(['id' => 1]),
+            'payload' => ['id' => 1],
         ];
         $bodyB = [
             'creator_id' => 'creator-b',
             'type' => 'order.created',
-            'payload' => json_encode(['id' => 2]),
+            'payload' => ['id' => 2],
         ];
 
         $responseA = $this->postJson('/api/events', $bodyA, $headers);
@@ -127,7 +127,7 @@ describe('POST /api/events', function () {
         $body = [
             'creator_id' => 'creator-1',
             'type' => 'order.created',
-            'payload' => json_encode(['order_id' => 1]),
+            'payload' => ['order_id' => 1],
         ];
 
         $first = $this->postJson('/api/events', $body);
@@ -146,7 +146,7 @@ describe('POST /api/events', function () {
         $body = [
             'creator_id' => 'rate-creator',
             'type' => 'order.created',
-            'payload' => json_encode(['n' => 1]),
+            'payload' => ['n' => 1],
         ];
 
         for ($i = 0; $i < 60; $i++) {
@@ -166,12 +166,12 @@ describe('POST /api/events', function () {
         $bodyA = [
             'creator_id' => 'creator-a',
             'type' => 'order.created',
-            'payload' => json_encode(['creator' => 'a']),
+            'payload' => ['creator' => 'a'],
         ];
         $bodyB = [
             'creator_id' => 'creator-b',
             'type' => 'order.created',
-            'payload' => json_encode(['creator' => 'b']),
+            'payload' => ['creator' => 'b'],
         ];
 
         for ($i = 0; $i < 60; $i++) {
