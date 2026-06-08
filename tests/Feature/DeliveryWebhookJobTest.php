@@ -139,6 +139,39 @@ describe('DeliveryWebhookJob successful delivery', function () {
             return ! $request->hasHeader('X-Webhook-Signature');
         });
     });
+    it('successfully delivers after one retry', function () {
+        [$event, $subscriber] = deliveryWebhookFixtures();
+    
+        Http::fake([
+            'https://example.com/webhook' => Http::sequence()
+                ->push('error', 500)
+                ->push('ok', 200),
+        ]);
+    
+        // First attempt fails
+        $job = deliveryJobWithAttempts($event, $subscriber, 1);
+    
+        expect(fn () => $job->handle())
+            ->toThrow(Exception::class);
+    
+        // Retry succeeds
+        $retryJob = deliveryJobWithAttempts($event, $subscriber, 2);
+    
+        $retryJob->handle();
+    
+        $this->assertDatabaseHas('delivery_attempts', [
+            'event_id' => $event->id,
+            'attempt' => 1,
+            'status' => 'failed',
+        ]);
+    
+        $this->assertDatabaseHas('delivery_attempts', [
+            'event_id' => $event->id,
+            'attempt' => 2,
+            'status' => 'delivered',
+            'response_code' => 200,
+        ]);
+    });
 });
 
 describe('DeliveryWebhookJob failed delivery', function () {
@@ -255,4 +288,5 @@ describe('DeliveryWebhookJob permanent failure', function () {
         // 4 tries: initial attempt + 3 retries delayed by 5s, 25s, then 125s.
         expect($job->tries)->toBe(count($backoff) + 1);
     });
+
 });
